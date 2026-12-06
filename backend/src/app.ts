@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { healthRouter } from './routes/healthRoutes.js';
 import { settingsRouter } from './routes/settingsRoutes.js';
+import { researchRouter } from './routes/researchRoutes.js';
+import { evaluationRouter } from './routes/evaluationRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -20,6 +22,8 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/settings', settingsRouter);
+  app.use('/api/research', researchRouter);
+  app.use('/api/evaluation', evaluationRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
