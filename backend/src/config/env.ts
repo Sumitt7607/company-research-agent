@@ -60,7 +60,7 @@ let runtimeSettings: RuntimeSettings = {
   aiProvider: env.AI_PROVIDER,
   aiModel:
     env.AI_MODEL ||
-    (env.AI_PROVIDER === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o-mini'),
+    (env.AI_PROVIDER === 'gemini' ? 'gemini-3.8-flash' : 'gpt-4o-mini'),
   searchProvider: env.SEARCH_PROVIDER,
   maxResearchTimeSeconds: env.MAX_RESEARCH_TIME_SECONDS,
   maxTokenBudget: env.MAX_TOKEN_BUDGET,
@@ -77,7 +77,7 @@ export function updateRuntimeSettings(patch: Partial<RuntimeSettings>): RuntimeS
   const nextProvider = patch.aiProvider ?? runtimeSettings.aiProvider;
   let nextModel = patch.aiModel ?? runtimeSettings.aiModel;
   if (patch.aiProvider && !patch.aiModel) {
-    nextModel = nextProvider === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o-mini';
+    nextModel = nextProvider === 'gemini' ? 'gemini-3.8-flash' : 'gpt-4o-mini';
   }
   runtimeSettings = {
     ...runtimeSettings,

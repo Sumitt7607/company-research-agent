@@ -25,7 +25,7 @@ const MODEL_PRICING_PER_1M: Record<string, { input: number; output: number }> = 
   'gpt-4o': { input: 2.5, output: 10.0 },
   'gpt-4.1-mini': { input: 0.4, output: 1.6 },
   'gpt-4.1': { input: 2.0, output: 8.0 },
-  'gemini-2.0-flash': { input: 0.1, output: 0.4 },
+  'gemini-3.8-flash': { input: 0.15, output: 0.6 },
   'gemini-2.5-flash': { input: 0.15, output: 0.6 },
   'gemini-1.5-flash': { input: 0.075, output: 0.3 },
   'gemini-1.5-pro': { input: 1.25, output: 5.0 },
@@ -150,7 +150,7 @@ export class GeminiProvider implements AIProvider {
     if (!env.GEMINI_API_KEY) {
       throw new Error('GEMINI_API_KEY is not configured. Please add it to your .env file.');
     }
-    this.modelName = modelName || 'gemini-2.0-flash';
+    this.modelName = modelName || 'gemini-3.8-flash';
     this.genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
   }
 
@@ -219,7 +219,7 @@ export function getActiveAIProvider(
   const model = overrideModel ?? settings.aiModel;
 
   if (provider === 'gemini') {
-    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-2.0-flash');
+    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-3.8-flash');
   }
   return new OpenAIProvider(model.startsWith('gpt') ? model : 'gpt-4o-mini');
 }
