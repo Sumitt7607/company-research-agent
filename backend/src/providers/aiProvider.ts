@@ -149,7 +149,7 @@ export class GeminiProvider implements AIProvider {
     if (!env.GEMINI_API_KEY) {
       throw new Error('GEMINI_API_KEY is not configured. Please add it to your .env file.');
     }
-    this.modelName = modelName || 'gemini-2.5-flash';
+    this.modelName = modelName || 'gemini-3.5-flash-lite';
   }
 
   async generateJson<T>(options: {
@@ -163,9 +163,9 @@ export class GeminiProvider implements AIProvider {
     const candidateModels = Array.from(
       new Set([
         this.modelName,
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-3.8-flash',
       ])
     );
 
@@ -260,7 +260,7 @@ export function getActiveAIProvider(
   const model = overrideModel ?? settings.aiModel;
 
   if (provider === 'gemini') {
-    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-2.5-flash');
+    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-3.5-flash-lite');
   }
   return new OpenAIProvider(model.startsWith('gpt') ? model : 'gpt-4o-mini');
 }
