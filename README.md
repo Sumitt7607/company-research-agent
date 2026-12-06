@@ -12,7 +12,36 @@ A production-ready, full-stack AI Company Research Agent that generates source-b
 - **Real-Time SaaS Dashboard**: Dark-themed React + Tailwind UI with live SSE progress, disambiguation selector, Markdown/JSON/PDF report export, source evidence inspector, execution trace viewer, settings, and evaluation dashboard.
 
 ## Architecture
-See [docs/architecture.md](docs/architecture.md) for the full pipeline and data flow, [docs/api.md](docs/api.md) for REST/SSE endpoints, and [docs/json-schema.md](docs/json-schema.md) for the structured report schema.
+```mermaid
+flowchart TD
+    UI[React Dashboard + SSE Client] -->|REST / SSE| API[Express API Server]
+    API --> Engine[Research Engine & Budget Guard]
+    Engine --> S1[1. Company Identifier]
+    S1 -->|AMBIGUOUS| Disambig[Pause for User Selection]
+    S1 -->|NOT_FOUND| Halt[Halt Without Fabrication]
+    S1 -->|FOUND| S2[2. Research Planner]
+    S2 --> S3[3. Live Search & Readability Extractor]
+    S3 -->|SSRF + Injection Filter| S4[4. Claim Extractor]
+    S4 --> S5[5. Independent Claim Verifier]
+    S5 -->|Lexical Grounding + Entailment| S6[6. Markdown & JSON Report Generator]
+    Engine <--> DB[(MongoDB Atlas: 8 Collections)]
+```
+
+### How Planning & Verification Work
+- **Planning (`backend/src/agents/researchPlanner.ts`)**: Converts the identified company profile into structured research questions and web queries covering all 6 report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`). The bounded loop runs a follow-up search pass if any section remains uncovered within budget.
+- **Verification (`backend/src/verification/claimVerifier.ts`)**: Runs independently from extraction. First, `hasLexicalGrounding()` checks that the cited `evidenceText` actually appears in the retrieved webpage text. Next, the auditor LLM compares each claim against a 2,000-character context window from the stored source and assigns `VERIFIED`, `CONFLICTING` (preserving conflicting sources/dates), `UNVERIFIED`, or `REJECTED` (excluded from final reports).
+
+See [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [DECISIONS.md](DECISIONS.md), [EVALUATION.md](EVALUATION.md), and [AI_USAGE.md](AI_USAGE.md) for full details.
+
+## Output JSON Schema (`1.0.0`)
+Each report stored in `ResearchReports.structuredReport` and downloadable as `.json` follows:
+- `schemaVersion`: `"1.0.0"`
+- `runId`, `generatedAt`, `reportStatus` (`"COMPLETE" | "PARTIAL"`), `partialReason?`
+- `company`: `{ officialName, website, country?, industry?, description, identificationEvidence[] }`
+- `sections[]`: `{ section, summary, availability, claims: [{ claimId, claim, status, sourceUrl, sourceTitle, evidenceText, publishedAt, retrievedAt, conflictingClaims? }] }`
+- `sources[]`, `verificationSummary`, `usage`
+
+Full schema specification: [docs/json-schema.md](docs/json-schema.md).
 
 ## Technology Stack
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form, Zod, Lucide Icons, SSE.
@@ -112,7 +141,10 @@ Results are saved to `EvaluationResults` in MongoDB and displayed at `http://loc
    - Every retrieved `Source` with HTTP status, word count, and fetch errors.
    - Every extracted `Claim` with its verification status (`VERIFIED`, `CONFLICTING`, `UNVERIFIED`, `REJECTED`) and auditor rationale.
 
-## Known Limitations
-- Pages behind hard paywalls, CAPTCHAs, or aggressive bot protection (HTTP 401/403) cannot be extracted and are recorded as `BLOCKED` or `PAYWALL` in `Sources`.
-- Private companies without public filings may have `NOT_PUBLICLY_AVAILABLE` in the *Funding and financials* section.
-- Cost figures are estimates based on published per-token model pricing when providers report token usage (`costIsEstimated: true`).
+## Assumptions & Known Limitations
+- **Assumptions**:
+  - Publicly available web pages (official sites, news, filings) are sufficient to verify corporate facts; private financial metrics that are not disclosed publicly are marked `NOT_PUBLICLY_AVAILABLE` rather than estimated.
+  - Token-to-USD cost is calculated from published model pricing tables (`costIsEstimated: true`) whenever the LLM provider returns token usage metadata.
+- **Known Limitations**:
+  - Pages behind hard paywalls, CAPTCHAs, or aggressive bot protection (HTTP 401/403) cannot be extracted and are recorded as `BLOCKED` or `PAYWALL` in `Sources`.
+  - JavaScript-only SPAs that render zero text in initial HTML may yield low word counts unless Readability/Cheerio finds fallback content.
