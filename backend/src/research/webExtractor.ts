@@ -225,6 +225,7 @@ export async function fetchAndExtractWebPage(
       maxContentLength: 2 * 1024 * 1024,
       responseType: 'text',
       validateStatus: () => true,
+      ...(options?.allowLocalhostForTest ? { proxy: false as const } : {}),
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; CompanyResearchAgent/1.0; +https://github.com/company-research-agent)',

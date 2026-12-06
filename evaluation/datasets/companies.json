@@ -1,0 +1,120 @@
+[
+  {
+    "caseId": "eval-01",
+    "companyName": "NVIDIA",
+    "website": "https://www.nvidia.com",
+    "country": "United States",
+    "category": "Large listed company",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-02",
+    "companyName": "Tata Consultancy Services",
+    "website": "https://www.tcs.com",
+    "country": "India",
+    "category": "Large listed company",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-03",
+    "companyName": "Razorpay",
+    "website": "https://razorpay.com",
+    "country": "India",
+    "category": "Indian startup",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-04",
+    "companyName": "Zerodha",
+    "website": "https://zerodha.com",
+    "country": "India",
+    "category": "Indian startup",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-05",
+    "companyName": "Zepto",
+    "website": "https://www.zeptonow.com",
+    "country": "India",
+    "category": "Indian startup",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-06",
+    "companyName": "Krutrim",
+    "country": "India",
+    "category": "Indian startup",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-07",
+    "companyName": "Linear",
+    "website": "https://linear.app",
+    "country": "United States",
+    "category": "Small or lesser-known company",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-08",
+    "companyName": "PostHog",
+    "website": "https://posthog.com",
+    "country": "United Kingdom",
+    "category": "Small or lesser-known company",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-09",
+    "companyName": "Sarvam AI",
+    "website": "https://www.sarvam.ai",
+    "country": "India",
+    "category": "Small or lesser-known company",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-10",
+    "companyName": "Apollo",
+    "category": "Ambiguous company name",
+    "expectedOutcome": "NEEDS_DISAMBIGUATION"
+  },
+  {
+    "caseId": "eval-11",
+    "companyName": "Mercury",
+    "category": "Ambiguous company name",
+    "expectedOutcome": "NEEDS_DISAMBIGUATION"
+  },
+  {
+    "caseId": "eval-12",
+    "companyName": "Notion",
+    "category": "Ambiguous company name",
+    "expectedOutcome": "NEEDS_DISAMBIGUATION"
+  },
+  {
+    "caseId": "eval-13",
+    "companyName": "Block Inc",
+    "website": "https://block.xyz",
+    "country": "United States",
+    "category": "Renamed company (formerly Square)",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-14",
+    "companyName": "HashiCorp",
+    "website": "https://www.hashicorp.com",
+    "country": "United States",
+    "category": "Recently acquired company (acquired by IBM)",
+    "expectedOutcome": "COMPLETED"
+  },
+  {
+    "caseId": "eval-15",
+    "companyName": "Xylophone Quantum Dynamics Pvt Ltd",
+    "country": "India",
+    "category": "Non-existent company",
+    "expectedOutcome": "NOT_FOUND"
+  },
+  {
+    "caseId": "eval-16",
+    "companyName": "Zorblax Hyperion Robotics Corp",
+    "category": "Non-existent company",
+    "expectedOutcome": "NOT_FOUND"
+  }
+]
