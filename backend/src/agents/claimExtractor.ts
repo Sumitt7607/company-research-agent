@@ -4,25 +4,41 @@ import type { AIProvider, AIUsage } from '../providers/aiProvider.js';
 import type { IdentifiedCompany, ReportSectionName } from '../types/index.js';
 import { wrapUntrustedContent } from '../utils/security.js';
 
-const extractedClaimsSchema = z.object({
-  isRelevantToTargetCompany: z.boolean(),
-  claims: z
-    .array(
-      z.object({
-        claim: z.string().min(10),
-        section: z.enum([
-          'Company overview',
-          'Products and services',
-          'Business model and customers',
-          'Founders and leadership',
-          'Funding and financials',
-          'Recent news',
-        ]),
-        evidenceText: z.string().min(15),
-      })
-    )
-    .max(12),
+const claimItemSchema = z.object({
+  claim: z.string().min(10),
+  section: z.enum([
+    'Company overview',
+    'Products and services',
+    'Business model and customers',
+    'Founders and leadership',
+    'Funding and financials',
+    'Recent news',
+  ]),
+  evidenceText: z.string().min(15),
 });
+
+const extractedClaimsSchema = z.preprocess(
+  (val) => {
+    if (Array.isArray(val)) {
+      return { isRelevantToTargetCompany: val.length > 0, claims: val };
+    }
+    if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>;
+      return {
+        isRelevantToTargetCompany:
+          typeof obj.isRelevantToTargetCompany === 'boolean'
+            ? obj.isRelevantToTargetCompany
+            : Array.isArray(obj.claims) && obj.claims.length > 0,
+        claims: Array.isArray(obj.claims) ? obj.claims : [],
+      };
+    }
+    return val;
+  },
+  z.object({
+    isRelevantToTargetCompany: z.boolean(),
+    claims: z.array(claimItemSchema).max(15),
+  })
+);
 
 export interface ExtractedClaimDraft {
   claimId: string;

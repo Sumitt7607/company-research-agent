@@ -4,16 +4,27 @@ import type { ClaimVerificationStatus, IdentifiedCompany } from '../types/index.
 import type { ExtractedClaimDraft } from '../agents/claimExtractor.js';
 import { wrapUntrustedContent } from '../utils/security.js';
 
-const verificationBatchSchema = z.object({
-  decisions: z.array(
-    z.object({
-      claimId: z.string(),
-      status: z.enum(['VERIFIED', 'CONFLICTING', 'UNVERIFIED', 'REJECTED']),
-      reason: z.string(),
-      conflictsWithClaimIds: z.array(z.string()).nullish(),
-    })
-  ),
+const decisionItemSchema = z.object({
+  claimId: z.string(),
+  status: z.enum(['VERIFIED', 'CONFLICTING', 'UNVERIFIED', 'REJECTED']),
+  reason: z.string(),
+  conflictsWithClaimIds: z.array(z.string()).nullish(),
 });
+
+const verificationBatchSchema = z.preprocess(
+  (val) => {
+    if (Array.isArray(val)) return { decisions: val };
+    if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>;
+      if (Array.isArray(obj.decisions)) return obj;
+      if (Array.isArray(obj.results)) return { decisions: obj.results };
+    }
+    return val;
+  },
+  z.object({
+    decisions: z.array(decisionItemSchema),
+  })
+);
 
 export interface VerifiedClaim extends ExtractedClaimDraft {
   verificationStatus: ClaimVerificationStatus;

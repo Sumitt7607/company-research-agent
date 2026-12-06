@@ -1,6 +1,6 @@
 import axios from 'axios';
 import OpenAI from 'openai';
-import type { ZodSchema } from 'zod';
+import type { z, ZodType, ZodTypeDef } from 'zod';
 import { env, getRuntimeSettings } from '../config/env.js';
 
 export interface AIUsage {
@@ -70,7 +70,7 @@ export interface AIProvider {
   generateJson<T>(options: {
     systemPrompt: string;
     userPrompt: string;
-    schema: ZodSchema<T>;
+    schema: ZodType<T, ZodTypeDef, unknown>;
     temperature?: number;
     timeoutMs?: number;
   }): Promise<AICallResult<T>>;
@@ -95,7 +95,7 @@ export class OpenAIProvider implements AIProvider {
   async generateJson<T>(options: {
     systemPrompt: string;
     userPrompt: string;
-    schema: ZodSchema<T>;
+    schema: ZodType<T, ZodTypeDef, unknown>;
     temperature?: number;
     timeoutMs?: number;
   }): Promise<AICallResult<T>> {
@@ -155,7 +155,7 @@ export class GeminiProvider implements AIProvider {
   async generateJson<T>(options: {
     systemPrompt: string;
     userPrompt: string;
-    schema: ZodSchema<T>;
+    schema: ZodType<T, ZodTypeDef, unknown>;
     temperature?: number;
     timeoutMs?: number;
   }): Promise<AICallResult<T>> {

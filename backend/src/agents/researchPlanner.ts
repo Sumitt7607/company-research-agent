@@ -2,26 +2,55 @@ import { z } from 'zod';
 import type { AIProvider, AIUsage } from '../providers/aiProvider.js';
 import type { IdentifiedCompany, ReportSectionName, ResearchQuestion } from '../types/index.js';
 
-const planSchema = z.object({
-  questions: z
-    .array(
-      z.object({
-        section: z.enum([
-          'Company overview',
-          'Products and services',
-          'Business model and customers',
-          'Founders and leadership',
-          'Funding and financials',
-          'Recent news',
-        ]),
-        question: z.string(),
-        searchQueries: z.array(z.string()).min(1).max(3),
-        priority: z.enum(['high', 'medium']).default('high'),
-      })
-    )
-    .min(6)
-    .max(12),
-});
+const questionItemSchema = z.preprocess(
+  (val) => {
+    if (!val || typeof val !== 'object') return val;
+    const obj = val as Record<string, unknown>;
+    const rawQueries =
+      obj.searchQueries ?? obj.queries ?? obj.search_queries ?? obj.searchQuery;
+    const searchQueries = Array.isArray(rawQueries)
+      ? rawQueries.map(String).filter(Boolean).slice(0, 4)
+      : typeof rawQueries === 'string'
+        ? [rawQueries]
+        : typeof obj.question === 'string'
+          ? [obj.question]
+          : [];
+    return {
+      ...obj,
+      searchQueries,
+    };
+  },
+  z.object({
+    section: z.enum([
+      'Company overview',
+      'Products and services',
+      'Business model and customers',
+      'Founders and leadership',
+      'Funding and financials',
+      'Recent news',
+    ]),
+    question: z.string(),
+    searchQueries: z.array(z.string()).min(1).max(4),
+    priority: z.enum(['high', 'medium']).nullish(),
+  })
+);
+
+const planSchema = z.preprocess(
+  (val) => {
+    if (Array.isArray(val)) return { questions: val };
+    if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>;
+      if (Array.isArray(obj.questions)) return obj;
+      if (Array.isArray(obj.plan)) return { questions: obj.plan };
+      if (Array.isArray(obj.researchPlan)) return { questions: obj.researchPlan };
+      if (Array.isArray(obj.research_plan)) return { questions: obj.research_plan };
+    }
+    return val;
+  },
+  z.object({
+    questions: z.array(questionItemSchema).min(1).max(15),
+  })
+);
 
 export async function createResearchPlan(
   company: IdentifiedCompany,
@@ -41,7 +70,17 @@ Cover ALL 6 required report sections:
 6. "Recent news" (news from the last 12 months: ${prevYear}-${currentYear})
 
 Include 1-2 focused questions per section and 1-2 concrete web search queries per question.
-Return strict JSON: { "questions": [...] }`;
+Return strict JSON using these exact field names:
+{
+  "questions": [
+    {
+      "section": "Company overview",
+      "question": "What is the history and headquarters of the company?",
+      "searchQueries": ["Company Name official overview headquarters"],
+      "priority": "high"
+    }
+  ]
+}`;
 
   const userPrompt = `Identified Company:
 - Official Name: ${company.officialName}
