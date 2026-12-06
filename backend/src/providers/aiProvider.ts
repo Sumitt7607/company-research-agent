@@ -1,5 +1,5 @@
+import axios from 'axios';
 import OpenAI from 'openai';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import type { ZodSchema } from 'zod';
 import { env, getRuntimeSettings } from '../config/env.js';
 
@@ -144,14 +144,12 @@ export class OpenAIProvider implements AIProvider {
 export class GeminiProvider implements AIProvider {
   public readonly providerName = 'gemini' as const;
   public readonly modelName: string;
-  private genAI: GoogleGenerativeAI;
 
   constructor(modelName?: string) {
     if (!env.GEMINI_API_KEY) {
       throw new Error('GEMINI_API_KEY is not configured. Please add it to your .env file.');
     }
-    this.modelName = modelName || 'gemini-3.8-flash';
-    this.genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
+    this.modelName = modelName || 'gemini-2.5-flash';
   }
 
   async generateJson<T>(options: {
@@ -162,51 +160,94 @@ export class GeminiProvider implements AIProvider {
     timeoutMs?: number;
   }): Promise<AICallResult<T>> {
     const start = Date.now();
-    const model = this.genAI.getGenerativeModel({
-      model: this.modelName,
-      systemInstruction: options.systemPrompt,
-      generationConfig: {
-        temperature: options.temperature ?? 0.1,
-        responseMimeType: 'application/json',
-      },
-    });
+    const candidateModels = Array.from(
+      new Set([
+        this.modelName,
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3.5-flash',
+      ])
+    );
 
-    const result = await withRetry(async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 45000);
+    let lastError: unknown;
+    for (const candidateModel of candidateModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        candidateModel
+      )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+
       try {
-        return await model.generateContent(options.userPrompt, {
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timer);
+        const response = await withRetry(
+          () =>
+            axios.post(
+              url,
+              {
+                systemInstruction: {
+                  parts: [{ text: options.systemPrompt }],
+                },
+                contents: [
+                  {
+                    role: 'user',
+                    parts: [{ text: options.userPrompt }],
+                  },
+                ],
+                generationConfig: {
+                  temperature: options.temperature ?? 0.1,
+                  responseMimeType: 'application/json',
+                },
+              },
+              {
+                timeout: options.timeoutMs ?? 45000,
+                headers: { 'Content-Type': 'application/json' },
+              }
+            ),
+          1,
+          600
+        );
+
+        const rawText =
+          response.data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+        if (!rawText) {
+          throw new Error(`Gemini API (${candidateModel}) returned an empty response.`);
+        }
+
+        const parsedJson = JSON.parse(stripJsonCodeFences(rawText));
+        const validated = options.schema.parse(parsedJson);
+
+        const meta = response.data?.usageMetadata;
+        const hasUsage = Boolean(meta);
+        const inputTokens = Number(meta?.promptTokenCount ?? 0);
+        const outputTokens = Number(meta?.candidatesTokenCount ?? 0);
+        const totalTokens = Number(meta?.totalTokenCount ?? inputTokens + outputTokens);
+
+        return {
+          data: validated,
+          usage: {
+            inputTokens,
+            outputTokens,
+            totalTokens,
+            estimatedCost: hasUsage ? estimateCostUsd(candidateModel, inputTokens, outputTokens) : 0,
+            tokenUsageAvailable: hasUsage,
+            costIsEstimated: true,
+          },
+          latencyMs: Date.now() - start,
+          provider: 'gemini',
+          model: candidateModel,
+        };
+      } catch (err) {
+        lastError = err;
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        // If 503 (overloaded) or 429 (rate-limited) or 404 (retired model), try next fallback model
+        if (status === 503 || status === 429 || status === 404) {
+          continue;
+        }
+        throw err;
       }
-    });
+    }
 
-    const rawText = result.response.text();
-    const parsedJson = JSON.parse(stripJsonCodeFences(rawText));
-    const validated = options.schema.parse(parsedJson);
-
-    const meta = result.response.usageMetadata;
-    const hasUsage = Boolean(meta);
-    const inputTokens = meta?.promptTokenCount ?? 0;
-    const outputTokens = meta?.candidatesTokenCount ?? 0;
-    const totalTokens = meta?.totalTokenCount ?? inputTokens + outputTokens;
-
-    return {
-      data: validated,
-      usage: {
-        inputTokens,
-        outputTokens,
-        totalTokens,
-        estimatedCost: hasUsage ? estimateCostUsd(this.modelName, inputTokens, outputTokens) : 0,
-        tokenUsageAvailable: hasUsage,
-        costIsEstimated: true,
-      },
-      latencyMs: Date.now() - start,
-      provider: 'gemini',
-      model: this.modelName,
-    };
+    if (axios.isAxiosError(lastError) && lastError.response?.data?.error?.message) {
+      throw new Error(`Gemini API Error (${lastError.response.status}): ${lastError.response.data.error.message}`);
+    }
+    throw lastError;
   }
 }
 
@@ -219,7 +260,7 @@ export function getActiveAIProvider(
   const model = overrideModel ?? settings.aiModel;
 
   if (provider === 'gemini') {
-    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-3.8-flash');
+    return new GeminiProvider(model.startsWith('gemini') ? model : 'gemini-2.5-flash');
   }
   return new OpenAIProvider(model.startsWith('gpt') ? model : 'gpt-4o-mini');
 }

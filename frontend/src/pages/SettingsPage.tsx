@@ -96,7 +96,7 @@ export function SettingsPage() {
               onChange={(e) => {
                 const p = e.target.value as 'openai' | 'gemini';
                 setAiProvider(p);
-                setAiModel(p === 'gemini' ? 'gemini-3.8-flash' : 'gpt-4o-mini');
+                setAiModel(p === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
               }}
               className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
             >
