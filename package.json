@@ -1,0 +1,22 @@
+{
+  "name": "company-research-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-ready AI Company Research Agent with live web research, claim verification, MongoDB persistence, and automated evaluation",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "typecheck": "npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend",
+    "test": "npm run test --workspace=backend && npm run test --workspace=frontend",
+    "test:backend": "npm run test --workspace=backend",
+    "test:frontend": "npm run test --workspace=frontend",
+    "eval": "npm run eval --workspace=backend"
+  }
+}
