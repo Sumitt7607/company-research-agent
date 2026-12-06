@@ -10,25 +10,25 @@ const identificationSchema = z.object({
   identifiedCompany: z
     .object({
       officialName: z.string(),
-      website: z.string(),
-      country: z.string().optional(),
-      industry: z.string().optional(),
+      website: z.string().nullish(),
+      country: z.string().nullish(),
+      industry: z.string().nullish(),
       description: z.string(),
-      evidenceIndices: z.array(z.number().int().nonnegative()).default([0]),
+      evidenceIndices: z.array(z.number().int().nonnegative()).nullish(),
     })
-    .optional(),
+    .nullish(),
   candidates: z
     .array(
       z.object({
         officialName: z.string(),
-        website: z.string().optional(),
-        country: z.string().optional(),
-        industry: z.string().optional(),
+        website: z.string().nullish(),
+        country: z.string().nullish(),
+        industry: z.string().nullish(),
         description: z.string(),
-        evidenceIndex: z.number().int().nonnegative(),
+        evidenceIndex: z.number().int().nonnegative().default(0),
       })
     )
-    .optional(),
+    .nullish(),
 });
 
 export interface CompanyIdentificationResult {
@@ -133,7 +133,7 @@ ${evidenceBlocks.join('\n\n')}`;
         officialName: data.identifiedCompany.officialName,
         website: data.identifiedCompany.website || input.website || searchRes.results[0]?.url || '',
         country: data.identifiedCompany.country || input.country,
-        industry: data.identifiedCompany.industry,
+        industry: data.identifiedCompany.industry || undefined,
         description: data.identifiedCompany.description,
         identificationEvidence: evidence,
       },
@@ -144,13 +144,13 @@ ${evidenceBlocks.join('\n\n')}`;
 
   if (data.outcome === 'AMBIGUOUS' && data.candidates && data.candidates.length > 1) {
     const candidates: CompanyCandidate[] = data.candidates.map((c, idx) => {
-      const ev = searchRes.results[c.evidenceIndex] ?? searchRes.results[0];
+      const ev = searchRes.results[c.evidenceIndex ?? 0] ?? searchRes.results[0];
       return {
         id: `cand-${idx + 1}`,
         officialName: c.officialName,
-        website: c.website,
-        country: c.country,
-        industry: c.industry,
+        website: c.website || undefined,
+        country: c.country || undefined,
+        industry: c.industry || undefined,
         description: c.description,
         evidenceUrl: ev?.url ?? '',
         evidenceTitle: ev?.title ?? 'Search result',

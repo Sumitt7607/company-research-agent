@@ -10,7 +10,7 @@ const verificationBatchSchema = z.object({
       claimId: z.string(),
       status: z.enum(['VERIFIED', 'CONFLICTING', 'UNVERIFIED', 'REJECTED']),
       reason: z.string(),
-      conflictsWithClaimIds: z.array(z.string()).default([]),
+      conflictsWithClaimIds: z.array(z.string()).nullish(),
     })
   ),
 });
