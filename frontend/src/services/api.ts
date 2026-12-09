@@ -1,17 +1,49 @@
 import type {
+  AuthLoginResponse,
+  AuthMeResponse,
   HealthResponse,
   ResearchReportResponse,
   ResearchRun,
   SettingsResponse,
 } from '../types';
 
+export const AUTH_TOKEN_KEY = 'cra_auth_token';
+export const GUEST_ID_KEY = 'cra_guest_id';
+
+export function getOrCreateGuestId(): string {
+  try {
+    let guestId = localStorage.getItem(GUEST_ID_KEY);
+    if (!guestId) {
+      guestId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `g_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(GUEST_ID_KEY, guestId);
+    }
+    return guestId;
+  } catch {
+    return 'guest-session';
+  }
+}
+
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
+  let token: string | null = null;
+  try {
+    token = localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    token = null;
+  }
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Guest-Id': getOrCreateGuestId(),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...((init?.headers as Record<string, string>) ?? {}),
+  };
+
   const res = await fetch(url, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
+    headers,
   });
 
   const payload = await res.json().catch(() => null);
@@ -24,6 +56,20 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getAuthMe: () => apiFetch<AuthMeResponse>('/api/auth/me'),
+
+  login: (body: { email: string; password: string }) =>
+    apiFetch<AuthLoginResponse>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  register: (body: { email: string; password: string; name?: string }) =>
+    apiFetch<AuthLoginResponse>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
   getHealth: () => apiFetch<HealthResponse>('/api/health'),
 
   getSettings: () => apiFetch<SettingsResponse>('/api/settings'),

@@ -202,3 +202,31 @@ export interface SettingsResponse {
   };
   providers: HealthResponse['integrations'];
 }
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  searchLimit: number;
+}
+
+export interface SearchQuota {
+  tier: 'guest' | 'authenticated';
+  used: number;
+  limit: number;
+  remaining: number;
+  guestLimit: number;
+  authenticatedLimit: number;
+  resetsAt: string;
+}
+
+export interface AuthMeResponse {
+  user: AuthUser | null;
+  quota: SearchQuota;
+}
+
+export interface AuthLoginResponse {
+  token: string;
+  user: AuthUser;
+  quota: SearchQuota;
+}

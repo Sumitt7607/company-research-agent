@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { getProviderStatus } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { extractGuestId, getSearchQuotaForRequest } from '../middleware/auth.js';
 import { ResearchRunModel } from '../models/ResearchRun.js';
 import { ResearchPlanModel } from '../models/ResearchPlan.js';
 import { SourceModel } from '../models/Source.js';
@@ -50,7 +51,22 @@ function assertProvidersConfigured(): void {
 export async function startResearch(req: Request, res: Response, next: NextFunction) {
   try {
     assertProvidersConfigured();
-    const run = await createResearchRun(req.body);
+
+    const quota = await getSearchQuotaForRequest(req);
+    if (quota.remaining <= 0) {
+      const msg =
+        quota.tier === 'guest'
+          ? `Guest daily search limit reached (${quota.used}/${quota.limit}). Sign in with your email to unlock up to ${quota.authenticatedLimit} searches per day.`
+          : `Daily search limit reached (${quota.used}/${quota.limit}). Your quota resets at ${quota.resetsAt}.`;
+      throw new AppError(msg, 429, 'SEARCH_LIMIT_REACHED');
+    }
+
+    const run = await createResearchRun({
+      ...req.body,
+      userId: req.authUser?.id,
+      userEmail: req.authUser?.email,
+      guestId: req.authUser ? undefined : req.guestId || extractGuestId(req),
+    });
     void executeResearchRun(run.runId);
 
     res.status(201).json({

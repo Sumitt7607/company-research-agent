@@ -30,6 +30,10 @@ const envSchema = z.object({
   MAX_ESTIMATED_COST: z.coerce.number().positive().default(0.5),
   DEFAULT_MAX_SEARCH_CALLS: z.coerce.number().int().positive().default(18),
   DEFAULT_MAX_PAGES_PER_RUN: z.coerce.number().int().positive().default(20),
+
+  AUTH_SECRET: z.string().min(8).default('dev-company-research-secret-change-me'),
+  GUEST_SEARCH_LIMIT: z.coerce.number().int().positive().default(3),
+  USER_SEARCH_LIMIT: z.coerce.number().int().positive().default(25),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

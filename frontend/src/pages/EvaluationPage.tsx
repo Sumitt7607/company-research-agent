@@ -11,7 +11,7 @@ export function EvaluationPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20 text-zinc-400 gap-2">
+      <div className="flex items-center justify-center py-20 text-slate-300 gap-2">
         <Loader2 className="h-5 w-5 animate-spin" />
         Loading evaluation results...
       </div>
@@ -31,21 +31,21 @@ export function EvaluationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-100 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-indigo-400" />
+        <h1 className="text-3xl font-bold text-white flex items-center gap-2">
+          <BarChart3 className="h-6 w-6 text-indigo-400" />
           Automated Evaluation Results
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm text-slate-300">
           Metrics calculated from actual evaluation runs executed against the 15+ company benchmark dataset.
         </p>
       </div>
 
       {!latest ? (
-        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-8 text-sm text-zinc-400 space-y-2">
-          <p className="font-medium text-zinc-200">No evaluation runs recorded in MongoDB yet.</p>
+        <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 p-8 text-sm text-slate-300 space-y-2">
+          <p className="font-medium text-slate-100">No evaluation runs recorded in MongoDB yet.</p>
           <p>
-            Run <code className="rounded bg-zinc-950 px-2 py-0.5 text-xs">npm run eval</code> with
-            configured API keys and <code className="rounded bg-zinc-950 px-2 py-0.5 text-xs">MONGODB_URI</code> to
+            Run <code className="rounded bg-slate-950/65 px-2 py-0.5 text-xs">npm run eval</code> with
+            configured API keys and <code className="rounded bg-slate-950/65 px-2 py-0.5 text-xs">MONGODB_URI</code> to
             execute the evaluation suite and persist real metrics here.
           </p>
         </div>
@@ -77,10 +77,10 @@ export function EvaluationPage() {
             />
           </div>
 
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 overflow-hidden">
-            <div className="border-b border-zinc-800/80 px-6 py-4 flex items-center justify-between text-xs text-zinc-400">
+          <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 overflow-hidden">
+            <div className="border-b border-white/10 px-6 py-4 flex items-center justify-between text-xs text-slate-300">
               <span>
-                Evaluation ID: <code className="text-zinc-200">{latest.evaluationId}</code>
+                Evaluation ID: <code className="text-slate-100">{latest.evaluationId}</code>
               </span>
               <span>
                 {latest.aiProvider}/{latest.aiModel} · {latest.searchProvider} ·{' '}
@@ -89,7 +89,7 @@ export function EvaluationPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-zinc-800/80 bg-zinc-950/60 uppercase text-zinc-400">
+                <thead className="border-b border-white/10 bg-slate-950/65 uppercase text-slate-300">
                   <tr>
                     <th className="px-6 py-3">Company</th>
                     <th className="px-4 py-3">Category</th>
@@ -103,9 +103,9 @@ export function EvaluationPage() {
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
                   {latest.caseResults.map((c) => (
-                    <tr key={c.caseId} className="hover:bg-zinc-900/70">
-                      <td className="px-6 py-3 font-medium text-zinc-100">{c.companyName}</td>
-                      <td className="px-4 py-3 text-zinc-400">{c.category}</td>
+                    <tr key={c.caseId} className="hover:bg-slate-900/70 backdrop-blur-xl">
+                      <td className="px-6 py-3 font-medium text-white">{c.companyName}</td>
+                      <td className="px-4 py-3 text-slate-300">{c.category}</td>
                       <td className="px-4 py-3">
                         <span
                           className={`rounded px-2 py-0.5 font-medium ${
@@ -117,14 +117,14 @@ export function EvaluationPage() {
                           {c.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-zinc-200">
+                      <td className="px-4 py-3 text-slate-100">
                         {(c.citationSupportRate * 100).toFixed(0)}%
                       </td>
-                      <td className="px-4 py-3 text-zinc-200">
+                      <td className="px-4 py-3 text-slate-100">
                         {(c.sectionCoverageRate * 100).toFixed(0)}%
                       </td>
-                      <td className="px-4 py-3 text-zinc-300">${c.estimatedCost.toFixed(4)}</td>
-                      <td className="px-4 py-3 text-zinc-400">{(c.elapsedMs / 1000).toFixed(1)}s</td>
+                      <td className="px-4 py-3 text-slate-200">${c.estimatedCost.toFixed(4)}</td>
+                      <td className="px-4 py-3 text-slate-300">{(c.elapsedMs / 1000).toFixed(1)}s</td>
                       <td className="px-6 py-3 text-right">
                         {c.runId ? (
                           <Link
@@ -152,15 +152,15 @@ export function EvaluationPage() {
 function MetricBox({
   label,
   value,
-  accent = 'text-zinc-100',
+  accent = 'text-white',
 }: {
   label: string;
   value: string;
   accent?: string;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-      <div className="text-xs text-zinc-400">{label}</div>
+    <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 p-4">
+      <div className="text-xs text-slate-300">{label}</div>
       <div className={`mt-1 text-xl font-semibold ${accent}`}>{value}</div>
     </div>
   );

@@ -238,6 +238,9 @@ export async function createResearchRun(input: {
   website?: string;
   country?: string;
   budgets?: Partial<BudgetLimits>;
+  userId?: string;
+  userEmail?: string;
+  guestId?: string;
 }): Promise<IResearchRun> {
   const settings = getRuntimeSettings();
   const runId = `run_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
@@ -252,6 +255,9 @@ export async function createResearchRun(input: {
 
   const run = await ResearchRunModel.create({
     runId,
+    userId: input.userId,
+    userEmail: input.userEmail,
+    guestId: input.guestId,
     input: {
       companyName: input.companyName.trim(),
       website: input.website?.trim() || undefined,

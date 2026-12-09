@@ -107,7 +107,7 @@ export function LiveResearchPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20 text-zinc-400 gap-2">
+      <div className="flex items-center justify-center py-20 text-slate-300 gap-2">
         <Loader2 className="h-5 w-5 animate-spin" />
         Loading research run...
       </div>
@@ -142,13 +142,13 @@ export function LiveResearchPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-zinc-100">
+            <h1 className="text-xl font-semibold text-white">
               {progress.identifiedCompany?.officialName || `Run ${progress.runId}`}
             </h1>
             <RunStatusBadge status={currentStatus} />
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
-            Current Step: <span className="text-zinc-200 font-medium">{currentStage}</span>
+          <p className="mt-1 text-xs text-slate-300">
+            Current Step: <span className="text-slate-100 font-medium">{currentStage}</span>
           </p>
         </div>
 
@@ -186,7 +186,7 @@ export function LiveResearchPage() {
           )}
           <Link
             to={`/research/${runId}/trace`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-slate-900/70 backdrop-blur-xl px-3.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-white/10"
           >
             <GitBranch className="h-3.5 w-3.5" />
             Execution Trace
@@ -203,7 +203,7 @@ export function LiveResearchPage() {
               <h2 className="text-base font-medium text-amber-200">
                 Multiple companies matched — please select the intended company
               </h2>
-              <p className="text-xs text-amber-300/80 mt-0.5">
+              <p className="text-xs text-amber-200 mt-0.5">
                 To avoid researching the wrong entity, select one candidate below to continue.
               </p>
             </div>
@@ -212,14 +212,14 @@ export function LiveResearchPage() {
             {candidates.map((cand) => (
               <div
                 key={cand.id}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 flex flex-col justify-between gap-3"
+                className="rounded-lg border border-white/10 bg-slate-950/65 p-4 flex flex-col justify-between gap-3"
               >
                 <div>
-                  <div className="font-medium text-zinc-100">{cand.officialName}</div>
-                  <div className="text-xs text-zinc-400 mt-0.5">
+                  <div className="font-medium text-white">{cand.officialName}</div>
+                  <div className="text-xs text-slate-300 mt-0.5">
                     {[cand.country, cand.industry, cand.website].filter(Boolean).join(' · ')}
                   </div>
-                  <p className="text-xs text-zinc-300 mt-2">{cand.description}</p>
+                  <p className="text-xs text-slate-200 mt-2">{cand.description}</p>
                   {cand.evidenceUrl && (
                     <a
                       href={cand.evidenceUrl}
@@ -279,8 +279,8 @@ export function LiveResearchPage() {
 
       {/* Stage Checklist & Real-time Activity Log */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-5">
-          <h2 className="text-sm font-medium text-zinc-200 mb-4">Research Pipeline Stages</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 p-5">
+          <h2 className="text-sm font-medium text-slate-100 mb-4">Research Pipeline Stages</h2>
           <div className="space-y-2.5">
             {PIPELINE_STEPS.map((step) => {
               const isCurrent = currentStage === step && !isFinished;
@@ -290,10 +290,10 @@ export function LiveResearchPage() {
                   key={step}
                   className={`flex items-center justify-between rounded-lg border px-3.5 py-2 text-xs ${
                     isCurrent
-                      ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-200'
+                      ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-300'
                       : isVisited
                         ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300'
-                        : 'border-zinc-800/70 bg-zinc-950/50 text-zinc-500'
+                        : 'border-white/10 bg-slate-950/65/50 text-slate-400'
                   }`}
                 >
                   <span>{step}</span>
@@ -310,22 +310,22 @@ export function LiveResearchPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-5 flex flex-col">
-          <h2 className="text-sm font-medium text-zinc-200 mb-4">Live Backend Event Stream</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 p-5 flex flex-col">
+          <h2 className="text-sm font-medium text-slate-100 mb-4">Live Backend Event Stream</h2>
           <div className="flex-1 space-y-2 max-h-96 overflow-y-auto pr-1">
             {liveEvents.length === 0 ? (
-              <p className="text-xs text-zinc-500">Waiting for backend SSE events...</p>
+              <p className="text-xs text-slate-400">Waiting for backend SSE events...</p>
             ) : (
               liveEvents.map((ev, i) => (
                 <div
                   key={`${ev.timestamp}-${i}`}
-                  className="rounded-lg border border-zinc-800/70 bg-zinc-950/70 px-3 py-2 text-xs"
+                  className="rounded-lg border border-white/10 bg-slate-950/65 px-3 py-2 text-xs"
                 >
-                  <div className="flex items-center justify-between text-zinc-400 mb-0.5">
+                  <div className="flex items-center justify-between text-slate-300 mb-0.5">
                     <span className="font-medium text-indigo-300">{ev.stage}</span>
                     <span>{new Date(ev.timestamp).toLocaleTimeString()}</span>
                   </div>
-                  <p className="text-zinc-200">{ev.message}</p>
+                  <p className="text-slate-100">{ev.message}</p>
                 </div>
               ))
             )}
@@ -339,7 +339,7 @@ export function LiveResearchPage() {
 function MetricCard({
   label,
   value,
-  accent = 'text-zinc-100',
+  accent = 'text-white',
   icon,
 }: {
   label: string;
@@ -348,8 +348,8 @@ function MetricCard({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3.5">
-      <div className="flex items-center gap-1 text-[11px] text-zinc-400">
+    <div className="rounded-xl border border-white/10 bg-slate-900/75 backdrop-blur-xl shadow-xl shadow-black/25 p-3.5">
+      <div className="flex items-center gap-1 text-[11px] text-slate-300">
         {icon}
         <span>{label}</span>
       </div>

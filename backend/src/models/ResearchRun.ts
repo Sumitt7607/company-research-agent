@@ -9,6 +9,9 @@ import type {
 
 export interface IResearchRun extends Document {
   runId: string;
+  userId?: string;
+  userEmail?: string;
+  guestId?: string;
   input: {
     companyName: string;
     website?: string;
@@ -34,6 +37,9 @@ export interface IResearchRun extends Document {
 const ResearchRunSchema = new Schema<IResearchRun>(
   {
     runId: { type: String, required: true, unique: true, index: true },
+    userId: { type: String, index: true },
+    userEmail: { type: String, lowercase: true, trim: true, index: true },
+    guestId: { type: String, index: true },
     input: {
       companyName: { type: String, required: true, trim: true },
       website: { type: String, trim: true },
