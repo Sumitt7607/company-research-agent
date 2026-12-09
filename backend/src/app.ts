@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { connectDatabase, getDatabaseStatus } from './database/connection.js';
 import { healthRouter } from './routes/healthRoutes.js';
 import { settingsRouter } from './routes/settingsRoutes.js';
 import { researchRouter } from './routes/researchRoutes.js';
@@ -21,6 +22,19 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: '2mb' }));
+
+  let dbConnectPromise: Promise<boolean> | null = null;
+  app.use(async (_req, _res, next) => {
+    if (env.NODE_ENV !== 'test' && !getDatabaseStatus().connected && env.MONGODB_URI) {
+      if (!dbConnectPromise) {
+        dbConnectPromise = connectDatabase().finally(() => {
+          dbConnectPromise = null;
+        });
+      }
+      await dbConnectPromise;
+    }
+    next();
+  });
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
