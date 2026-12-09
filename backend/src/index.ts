@@ -1,8 +1,6 @@
 import { env } from './config/env.js';
 import { connectDatabase } from './database/connection.js';
-import { createApp } from './app.js';
-
-const app = createApp();
+import app from './app.js';
 
 if (!process.env.VERCEL) {
   connectDatabase()
