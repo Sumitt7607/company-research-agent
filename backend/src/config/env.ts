@@ -10,30 +10,47 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const emptyToUndefined = (val: unknown) =>
+  typeof val === 'string' && val.trim() === '' ? undefined : val;
+
+const normalizedEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess(
+    (val) => (typeof val === 'string' ? (val.trim().toLowerCase() || undefined) : val),
+    z.enum(values)
+  );
+
+const positiveIntEnv = (fallback: number) =>
+  z.preprocess(emptyToUndefined, z.coerce.number().int().positive()).default(fallback);
+
+const positiveNumEnv = (fallback: number) =>
+  z.preprocess(emptyToUndefined, z.coerce.number().positive()).default(fallback);
+
 const envSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(5000),
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  FRONTEND_URL: z.string().default('http://localhost:5173'),
-  MONGODB_URI: z.string().default(''),
+  PORT: positiveIntEnv(5000),
+  NODE_ENV: normalizedEnum(['development', 'production', 'test'] as const).default('development'),
+  FRONTEND_URL: z.preprocess(emptyToUndefined, z.string().trim()).default('http://localhost:5173'),
+  MONGODB_URI: z.string().trim().default(''),
 
-  AI_PROVIDER: z.enum(['openai', 'gemini']).default('openai'),
-  AI_MODEL: z.string().default(''),
-  OPENAI_API_KEY: z.string().default(''),
-  GEMINI_API_KEY: z.string().default(''),
+  AI_PROVIDER: normalizedEnum(['openai', 'gemini'] as const).default('openai'),
+  AI_MODEL: z.string().trim().default(''),
+  OPENAI_API_KEY: z.string().trim().default(''),
+  GEMINI_API_KEY: z.string().trim().default(''),
 
-  SEARCH_PROVIDER: z.enum(['tavily', 'serper']).default('tavily'),
-  TAVILY_API_KEY: z.string().default(''),
-  SERPER_API_KEY: z.string().default(''),
+  SEARCH_PROVIDER: normalizedEnum(['tavily', 'serper'] as const).default('tavily'),
+  TAVILY_API_KEY: z.string().trim().default(''),
+  SERPER_API_KEY: z.string().trim().default(''),
 
-  MAX_RESEARCH_TIME_SECONDS: z.coerce.number().int().positive().default(180),
-  MAX_TOKEN_BUDGET: z.coerce.number().int().positive().default(120000),
-  MAX_ESTIMATED_COST: z.coerce.number().positive().default(0.5),
-  DEFAULT_MAX_SEARCH_CALLS: z.coerce.number().int().positive().default(18),
-  DEFAULT_MAX_PAGES_PER_RUN: z.coerce.number().int().positive().default(20),
+  MAX_RESEARCH_TIME_SECONDS: positiveIntEnv(180),
+  MAX_TOKEN_BUDGET: positiveIntEnv(120000),
+  MAX_ESTIMATED_COST: positiveNumEnv(0.5),
+  DEFAULT_MAX_SEARCH_CALLS: positiveIntEnv(18),
+  DEFAULT_MAX_PAGES_PER_RUN: positiveIntEnv(20),
 
-  AUTH_SECRET: z.string().min(8).default('dev-company-research-secret-change-me'),
-  GUEST_SEARCH_LIMIT: z.coerce.number().int().positive().default(3),
-  USER_SEARCH_LIMIT: z.coerce.number().int().positive().default(25),
+  AUTH_SECRET: z
+    .preprocess(emptyToUndefined, z.string().min(8))
+    .default('dev-company-research-secret-change-me'),
+  GUEST_SEARCH_LIMIT: positiveIntEnv(3),
+  USER_SEARCH_LIMIT: positiveIntEnv(25),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
