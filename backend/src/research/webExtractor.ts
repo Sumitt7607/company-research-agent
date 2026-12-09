@@ -1,7 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { Readability } from '@mozilla/readability';
-import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import { sanitizeUntrustedText, validatePublicUrl } from '../utils/security.js';
 
@@ -127,16 +126,16 @@ function extractPublishedDate($: cheerio.CheerioAPI): string | null {
   return null;
 }
 
-export function extractTextFromHtml(
+export async function extractTextFromHtml(
   html: string,
   pageUrl: string
-): {
+): Promise<{
   title: string;
   text: string;
   publishedAt: string | null;
   injectionDetected: boolean;
   matchedInjectionPatterns: string[];
-} {
+}> {
   const $ = cheerio.load(html);
   const publishedAt = extractPublishedDate($);
 
@@ -155,6 +154,7 @@ export function extractTextFromHtml(
   let rawText = '';
 
   try {
+    const { JSDOM } = await import('jsdom');
     const dom = new JSDOM(cleanedHtml, { url: pageUrl });
     const reader = new Readability(dom.window.document);
     const article = reader.parse();
@@ -298,7 +298,7 @@ export async function fetchAndExtractWebPage(
     }
 
     const html = typeof response.data === 'string' ? response.data : String(response.data ?? '');
-    const extracted = extractTextFromHtml(html, normalizedUrl);
+    const extracted = await extractTextFromHtml(html, normalizedUrl);
     const lowerText = extracted.text.toLowerCase();
     const isPaywall =
       extracted.text.length < 600 &&

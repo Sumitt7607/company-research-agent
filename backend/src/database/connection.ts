@@ -18,10 +18,13 @@ export async function connectDatabase(uriOverride?: string): Promise<boolean> {
     return true;
   }
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const maxAttempts = process.env.VERCEL ? 1 : 3;
+  const selectionTimeout = process.env.VERCEL ? 5000 : 10000;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 10000,
+        serverSelectionTimeoutMS: selectionTimeout,
         socketTimeoutMS: 45000,
       });
       isConnected = true;
@@ -30,8 +33,8 @@ export async function connectDatabase(uriOverride?: string): Promise<boolean> {
     } catch (err) {
       isConnected = false;
       lastConnectionError = err instanceof Error ? err.message : 'Unknown MongoDB connection error';
-      console.error(`[Database] Connection attempt ${attempt}/3 failed:`, lastConnectionError);
-      if (attempt < 3) {
+      console.error(`[Database] Connection attempt ${attempt}/${maxAttempts} failed:`, lastConnectionError);
+      if (attempt < maxAttempts) {
         await new Promise((r) => setTimeout(r, 1500 * attempt));
       }
     }
