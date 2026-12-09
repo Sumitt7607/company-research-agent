@@ -2,6 +2,7 @@
   "name": "company-research-agent",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Production-ready AI Company Research Agent with live web research, claim verification, MongoDB persistence, and automated evaluation",
   "workspaces": [
     "backend",
