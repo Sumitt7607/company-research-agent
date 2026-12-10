@@ -21,7 +21,7 @@ Every completed or partial research report stored in `ResearchReports.structured
   },
   "sections": [
     {
-      "section": "Company overview | Products and services | Business model and customers | Founders and leadership | Funding and financials | Recent news",
+      "section": "Company overview | Products and services | Business model and customers | Founders and leadership | Funding and financials | Recent news | Competitors | Risks or red flags",
       "summary": "string",
       "availability": "AVAILABLE | PARTIAL | NOT_PUBLICLY_AVAILABLE",
       "claims": [

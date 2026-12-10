@@ -28,7 +28,7 @@ flowchart TD
 ```
 
 ### How Planning & Verification Work
-- **Planning (`backend/src/agents/researchPlanner.ts`)**: Converts the identified company profile into structured research questions and web queries covering all 6 report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`). The bounded loop runs a follow-up search pass if any section remains uncovered within budget.
+- **Planning (`backend/src/agents/researchPlanner.ts`)**: Converts the identified company profile into structured research questions and web queries covering all 8 report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`, `Competitors`, `Risks or red flags`). The bounded loop runs a follow-up search pass if any section remains uncovered within budget.
 - **Verification (`backend/src/verification/claimVerifier.ts`)**: Runs independently from extraction. First, `hasLexicalGrounding()` checks that the cited `evidenceText` actually appears in the retrieved webpage text. Next, the auditor LLM compares each claim against a 2,000-character context window from the stored source and assigns `VERIFIED`, `CONFLICTING` (preserving conflicting sources/dates), `UNVERIFIED`, or `REJECTED` (excluded from final reports).
 
 See [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [DECISIONS.md](DECISIONS.md), [EVALUATION.md](EVALUATION.md), and [AI_USAGE.md](AI_USAGE.md) for full details.

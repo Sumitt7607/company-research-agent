@@ -8,7 +8,7 @@ The **Company Research Agent** is a multi-stage, source-grounded corporate intel
    - Executes live web search for the user-provided company name, optional website, and optional country.
    - Resolves into `FOUND`, `AMBIGUOUS` (pauses and returns candidates for user disambiguation), or `NOT_FOUND` (halts without fabrication).
 2. **Stage 2 — Research Planning (`backend/src/agents/researchPlanner.ts`)**
-   - Generates structured research questions and search queries across all 6 required report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`).
+   - Generates structured research questions and search queries across all 8 required report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`, `Competitors`, `Risks or red flags`).
 3. **Stage 3 — Live Web Search & Content Extraction (`backend/src/providers/searchProvider.ts`, `backend/src/research/webExtractor.ts`)**
    - Prioritizes official company domains, government/regulatory filings, reputable news outlets, and business databases.
    - Enforces SSRF protection (`validatePublicUrl`) blocking loopback, link-local, cloud metadata, and private IP ranges.

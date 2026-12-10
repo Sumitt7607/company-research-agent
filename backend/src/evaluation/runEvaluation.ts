@@ -98,7 +98,7 @@ async function main() {
             .filter((s) => s.availability !== 'NOT_PUBLICLY_AVAILABLE')
             .map((s) => s.section)
         : [];
-      const sectionCoverageRate = sectionsCovered.length / 6;
+      const sectionCoverageRate = sectionsCovered.length / 8;
 
       const passed =
         finalRun?.status === c.expectedOutcome ||

@@ -91,6 +91,10 @@ function sectionToStageLabel(section: ReportSectionName): string {
       return 'Researching funding and financials';
     case 'Recent news':
       return 'Searching recent news';
+    case 'Competitors':
+      return 'Searching competitors and market landscape';
+    case 'Risks or red flags':
+      return 'Searching risks and red flags';
   }
 }
 
@@ -717,6 +721,8 @@ export async function executeResearchRun(runId: string): Promise<void> {
         'Founders and leadership',
         'Funding and financials',
         'Recent news',
+        'Competitors',
+        'Risks or red flags',
       ];
       const missingSections = requiredSections.filter((s) => !coveredSections.has(s));
       if (missingSections.length === 0) break;

@@ -24,7 +24,7 @@ npm run eval -- --limit=5
 The runner ([backend/src/evaluation/runEvaluation.ts](backend/src/evaluation/runEvaluation.ts)) measures and persists to MongoDB (`EvaluationResults`):
 1. **Citation Support Percentage**: Percentage of extracted claims verified (`VERIFIED`) against actual retrieved webpage text.
 2. **Unsupported Claims in Final Reports**: Count of `UNVERIFIED` or `REJECTED` claims reaching final reports.
-3. **Section Coverage**: Percentage of the 6 required report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`) populated with retrieved evidence.
+3. **Section Coverage**: Percentage of the 8 required report sections (`Company overview`, `Products and services`, `Business model and customers`, `Founders and leadership`, `Funding and financials`, `Recent news`, `Competitors`, `Risks or red flags`) populated with retrieved evidence.
 4. **Average Cost per Brief (USD)** and **Average Time per Brief (ms)**.
 
 ### Observed Live Run Verification (Pre-Full-Suite Check)

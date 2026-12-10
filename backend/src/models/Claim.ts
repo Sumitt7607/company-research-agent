@@ -33,6 +33,8 @@ const ClaimSchema = new Schema<IClaim>(
         'Founders and leadership',
         'Funding and financials',
         'Recent news',
+        'Competitors',
+        'Risks or red flags',
       ],
     },
     sourceUrl: { type: String, required: true },

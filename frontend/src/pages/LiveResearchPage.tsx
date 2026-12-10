@@ -24,6 +24,8 @@ const PIPELINE_STEPS = [
   'Researching leadership',
   'Researching funding and financials',
   'Searching recent news',
+  'Searching competitors and market landscape',
+  'Searching risks and red flags',
   'Extracting source content',
   'Verifying factual claims',
   'Generating final report',

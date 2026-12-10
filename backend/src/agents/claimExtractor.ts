@@ -13,6 +13,8 @@ const claimItemSchema = z.object({
     'Founders and leadership',
     'Funding and financials',
     'Recent news',
+    'Competitors',
+    'Risks or red flags',
   ]),
   evidenceText: z.string().min(15),
 });
@@ -88,6 +90,8 @@ Extraction rules:
    - "Founders and leadership"
    - "Funding and financials"
    - "Recent news"
+   - "Competitors"
+   - "Risks or red flags"
 5. Return strict JSON: { "isRelevantToTargetCompany": boolean, "claims": [{ "claim": "...", "section": "...", "evidenceText": "..." }] }`;
 
   const userPrompt = `Target Company: ${company.officialName} (${company.website})

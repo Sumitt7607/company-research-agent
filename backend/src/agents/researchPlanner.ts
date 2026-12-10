@@ -28,6 +28,8 @@ const questionItemSchema = z.preprocess(
       'Founders and leadership',
       'Funding and financials',
       'Recent news',
+      'Competitors',
+      'Risks or red flags',
     ]),
     question: z.string(),
     searchQueries: z.array(z.string()).min(1).max(4),
@@ -48,7 +50,7 @@ const planSchema = z.preprocess(
     return val;
   },
   z.object({
-    questions: z.array(questionItemSchema).min(1).max(15),
+    questions: z.array(questionItemSchema).min(1).max(20),
   })
 );
 
@@ -61,13 +63,15 @@ export async function createResearchPlan(
 
   const systemPrompt = `You are a senior corporate research planner.
 Create a targeted, structured research plan for the identified company.
-Cover ALL 6 required report sections:
+Cover ALL 8 required report sections:
 1. "Company overview" (founding, headquarters, mission, legal status, history/renaming/acquisition)
 2. "Products and services" (core products, platforms, key offerings)
 3. "Business model and customers" (revenue model, pricing/monetization, target customers, notable clients)
 4. "Founders and leadership" (founders, CEO, key executives)
 5. "Funding and financials" (funding rounds, investors, valuation, revenue or public market financials if public)
 6. "Recent news" (news from the last 12 months: ${prevYear}-${currentYear})
+7. "Competitors" (direct competitors, market alternatives, competitive positioning)
+8. "Risks or red flags" (lawsuits, regulatory actions, layoffs, security breaches, controversies, customer complaints, financial distress)
 
 Include 1-2 focused questions per section and 1-2 concrete web search queries per question.
 Return strict JSON using these exact field names:
@@ -103,6 +107,8 @@ Return strict JSON using these exact field names:
     'Founders and leadership',
     'Funding and financials',
     'Recent news',
+    'Competitors',
+    'Risks or red flags',
   ];
 
   const questions: ResearchQuestion[] = res.data.questions.map((q, idx) => ({
@@ -114,7 +120,7 @@ Return strict JSON using these exact field names:
     completed: false,
   }));
 
-  // Guarantee all 6 sections are represented
+  // Guarantee all 8 sections are represented
   for (const sec of requiredSections) {
     if (!questions.some((q) => q.section === sec)) {
       questions.push({

@@ -115,6 +115,17 @@ describe('Claim Grounding & Report Generation', () => {
     });
 
     expect(structuredReport.schemaVersion).toBe('1.0.0');
+    expect(structuredReport.sections).toHaveLength(8);
+    expect(structuredReport.sections.map((s) => s.section)).toEqual([
+      'Company overview',
+      'Products and services',
+      'Business model and customers',
+      'Founders and leadership',
+      'Funding and financials',
+      'Recent news',
+      'Competitors',
+      'Risks or red flags',
+    ]);
     expect(structuredReport.verificationSummary.rejected).toBe(1);
     expect(markdown).not.toContain('undisputed market leader');
     expect(markdown).toContain('[VERIFIED]');

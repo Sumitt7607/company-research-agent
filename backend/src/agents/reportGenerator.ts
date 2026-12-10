@@ -15,6 +15,8 @@ const ALL_SECTIONS: ReportSectionName[] = [
   'Founders and leadership',
   'Funding and financials',
   'Recent news',
+  'Competitors',
+  'Risks or red flags',
 ];
 
 export interface SourceSummaryInput {
